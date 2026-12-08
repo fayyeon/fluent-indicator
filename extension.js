@@ -8,7 +8,6 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 const OSD_TIMEOUT_MS = 1800;
-const MATCH_ICON_RE = /audio-volume|microphone-sensitivity|display-brightness|keyboard-brightness/i;
 
 export default class FluentIndicatorExtension extends Extension {
     enable() {
@@ -38,28 +37,25 @@ export default class FluentIndicatorExtension extends Extension {
         this._origShowAll = Main.osdWindowManager.showAll;
 
         Main.osdWindowManager.show = (monitorIndex, icon, label, level, maxLevel) => {
-            if (this._shouldHandleOsd(icon, level)) {
-                this._showFluentOsd(monitorIndex, icon, level, maxLevel);
+            if (this._shouldHandleOsd(level)) {
+                this._showFluentOsd(monitorIndex, icon, label, level, maxLevel);
                 return;
             }
             this._origShow.call(Main.osdWindowManager, monitorIndex, icon, label, level, maxLevel);
         };
 
         Main.osdWindowManager.showAll = (icon, label, level, maxLevel) => {
-            if (this._shouldHandleOsd(icon, level)) {
+            if (this._shouldHandleOsd(level)) {
                 const idx = Main.layoutManager.primaryIndex;
-                this._showFluentOsd(idx, icon, level, maxLevel);
+                this._showFluentOsd(idx, icon, label, level, maxLevel);
                 return;
             }
             this._origShowAll.call(Main.osdWindowManager, icon, label, level, maxLevel);
         };
     }
 
-    _shouldHandleOsd(icon, level) {
-        if (level === null || level === undefined || Number.isNaN(Number(level)))
-            return false;
-        const iconName = icon?.get_names?.()?.[0] ?? icon?.icon_name ?? icon?.to_string?.() ?? '';
-        return MATCH_ICON_RE.test(iconName);
+    _shouldHandleOsd(level) {
+        return level !== null && level !== undefined && !Number.isNaN(Number(level));
     }
 
     _buildOsd() {
@@ -134,9 +130,9 @@ export default class FluentIndicatorExtension extends Extension {
         this._barCanvas?.queue_repaint();
     }
 
-    _showFluentOsd(monitorIndex, icon, level, maxLevel) {
+    _showFluentOsd(monitorIndex, icon, label, level, maxLevel) {
         const iconName = icon?.get_names?.()?.[0] ?? icon?.icon_name ?? icon?.to_string?.() ?? '';
-        const isBrightness = /brightness/i.test(iconName);
+        const isBrightness = /brightness|sun|clear/i.test(`${iconName} ${label ?? ''}`);
         const maxVal = Number(maxLevel) > 0 ? Number(maxLevel) : 1.0;
         const val = Math.max(0, Number(level) || 0);
 
@@ -162,6 +158,10 @@ export default class FluentIndicatorExtension extends Extension {
         const reduceAnim = this._settings?.get_boolean('reduce-animations') ?? false;
         const wasVisible = this._card.visible;
         this._card.remove_all_transitions();
+        if (this._animIdleId) {
+            GLib.source_remove(this._animIdleId);
+            this._animIdleId = 0;
+        }
 
         if (!wasVisible) {
             if (reduceAnim) {
@@ -170,13 +170,19 @@ export default class FluentIndicatorExtension extends Extension {
                 this._card.show();
             } else {
                 this._card.opacity = 0;
-                this._card.translation_y = 22;
+                this._card.translation_y = 24;
                 this._card.show();
-                this._card.ease({
-                    opacity: 255,
-                    translation_y: 0,
-                    duration: 180,
-                    mode: Clutter.AnimationMode.EASE_OUT_CUBIC,
+                this._animIdleId = GLib.idle_add(GLib.PRIORITY_HIGH_IDLE, () => {
+                    this._animIdleId = 0;
+                    if (this._card && this._card.visible) {
+                        this._card.ease({
+                            opacity: 255,
+                            translation_y: 0,
+                            duration: 200,
+                            mode: Clutter.AnimationMode.EASE_OUT_CUBIC,
+                        });
+                    }
+                    return GLib.SOURCE_REMOVE;
                 });
             }
         } else {
@@ -187,6 +193,10 @@ export default class FluentIndicatorExtension extends Extension {
         if (this._hideTimeoutId) {
             GLib.source_remove(this._hideTimeoutId);
             this._hideTimeoutId = 0;
+        }
+        if (this._animIdleId) {
+            GLib.source_remove(this._animIdleId);
+            this._animIdleId = 0;
         }
         this._hideTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, OSD_TIMEOUT_MS, () => {
             this._hideTimeoutId = 0;
@@ -343,6 +353,10 @@ export default class FluentIndicatorExtension extends Extension {
         if (this._hideTimeoutId) {
             GLib.source_remove(this._hideTimeoutId);
             this._hideTimeoutId = 0;
+        }
+        if (this._animIdleId) {
+            GLib.source_remove(this._animIdleId);
+            this._animIdleId = 0;
         }
         if (this._origShow) {
             Main.osdWindowManager.show = this._origShow;
