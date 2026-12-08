@@ -35,12 +35,23 @@ export default class FluentIndicatorExtension extends Extension {
         );
 
         this._origShow = Main.osdWindowManager.show;
+        this._origShowAll = Main.osdWindowManager.showAll;
+
         Main.osdWindowManager.show = (monitorIndex, icon, label, level, maxLevel) => {
             if (this._shouldHandleOsd(icon, level)) {
                 this._showFluentOsd(monitorIndex, icon, level, maxLevel);
                 return;
             }
             this._origShow.call(Main.osdWindowManager, monitorIndex, icon, label, level, maxLevel);
+        };
+
+        Main.osdWindowManager.showAll = (icon, label, level, maxLevel) => {
+            if (this._shouldHandleOsd(icon, level)) {
+                const idx = Main.layoutManager.primaryIndex;
+                this._showFluentOsd(idx, icon, level, maxLevel);
+                return;
+            }
+            this._origShowAll.call(Main.osdWindowManager, icon, label, level, maxLevel);
         };
     }
 
@@ -336,6 +347,10 @@ export default class FluentIndicatorExtension extends Extension {
         if (this._origShow) {
             Main.osdWindowManager.show = this._origShow;
             this._origShow = null;
+        }
+        if (this._origShowAll) {
+            Main.osdWindowManager.showAll = this._origShowAll;
+            this._origShowAll = null;
         }
         if (this._settingsSignalId && this._settings) {
             this._settings.disconnect(this._settingsSignalId);
