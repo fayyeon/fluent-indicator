@@ -1,7 +1,7 @@
 <div align="center">
 
 # **Fluent Indicator**
-Replace GNOME’s native volume and brightness OSD with a Windows 11 Fluent Design indicator featuring Mica blur, adaptive icons, and fly-in/fly-out animations.
+Windows 11's Fluent-style universal indicator extension for GNOME.
 </div>
 
 ## Install
