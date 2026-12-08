@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.fluent-indicator" path="/org/gnome/shell/extensions/fluent-indicator/">
+    <key name="reduce-animations" type="b">
+      <default>false</default>
+      <summary>Reduce animations</summary>
+      <description>Disable fly-in and fly-out animations for the Fluent indicator.</description>
+    </key>
+    <key name="reduce-transparency" type="b">
+      <default>false</default>
+      <summary>Reduce transparency</summary>
+      <description>Disable Mica blur and use an opaque background.</description>
+    </key>
+  </schema>
+</schemalist>

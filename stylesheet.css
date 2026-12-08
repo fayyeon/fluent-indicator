@@ -1,0 +1,45 @@
+.fluent-indicator-card {
+  border-radius: 10px;
+  padding: 12px 16px;
+  spacing: 14px;
+  min-width: 224px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+}
+
+.fluent-indicator-card.light {
+  background-color: rgba(243, 245, 249, 0.82);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  color: #1c1c1c;
+}
+
+.fluent-indicator-card.light.opaque {
+  background-color: #f3f4f6;
+}
+
+.fluent-indicator-card.dark {
+  background-color: rgba(32, 36, 44, 0.80);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #f5f5f5;
+}
+
+.fluent-indicator-card.dark.opaque {
+  background-color: #24262e;
+}
+
+.fluent-indicator-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.fluent-indicator-bar {
+  width: 132px;
+  height: 18px;
+  color: -st-accent-color;
+}
+
+.fluent-indicator-value {
+  min-width: 28px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: right;
+}

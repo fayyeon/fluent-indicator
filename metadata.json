@@ -1,0 +1,16 @@
+{
+  "uuid": "fluent-indicator@fayyeon.github.io",
+  "name": "Fluent Indicator",
+  "description": "Replaces GNOME's native volume and brightness OSD with a Windows 11 Fluent Design indicator featuring Mica blur, adaptive icons, and fly-in/fly-out animations.",
+  "shell-version": [
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.fluent-indicator",
+  "url": "https://github.com/fayyeon/fluent-indicator"
+}
